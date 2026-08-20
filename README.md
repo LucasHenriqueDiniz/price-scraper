@@ -26,6 +26,52 @@ npm start -- doctor
 | `itens` | valida e lista o `items.json` sem coletar nada |
 | `sonda <loja>` | grava o HTML da busca em `debug/` para escrever seletor |
 | `lojas` | lista as lojas e o estado de cada uma |
+| `seguir <url>` | cola o link de um produto e ele vira item vigiado |
+
+## `seguir`: o link é semente, não alvo
+
+```bash
+npm start -- seguir "https://www.amazon.com.br/dp/B0C3T4MFMM"
+```
+
+Escrever `exige`/`recusa` na mão é a parte chata de cadastrar um item. Isto
+troca por colar um link:
+
+1. abre a página e extrai o **título**
+2. deriva `busca`, `exige` e `id` dos tokens de modelo
+3. **roda a busca nas nove lojas**
+4. propõe o `alvo` a partir do preço real que voltou
+
+Mostra e **não grava** — só com `--salvar`. Sobrescreva o que quiser com
+`--busca "<termo>"`, `--alvo <n>`, `--id <id>`.
+
+**A URL não fica guardada, e isso é o ponto.** Ela serve para descobrir de que
+produto se trata; depois o monitoramento continua sendo por busca, como o resto
+do repo. Consequência boa: um link da **amazon.com** (EUA) funciona como semente
+de um item vigiado no Brasil — vira "rtx 5080" e o preço medido é em real, na
+KaBuM.
+
+Três coisas que a medição de 20/08/2026 ensinou:
+
+- **O preço NÃO sai da página, sai da busca.** Na página do ASUS ROG Astral RTX
+  5080, os primeiros preços do HTML são `212.99 · 212.99 · 16.99` — acessórios e
+  "comprados juntos", nenhum a placa, que custa mais de mil dólares. Um extrator
+  genérico envenenaria o alvo na criação. Tirar o alvo da busca dá nove lojas em
+  vez de uma e, de quebra, prova que o critério derivado casa com algo real.
+- **Uma vizinha do modelo, não duas.** Com duas, o título da ASUS virava
+  `"astral rtx 5080"` — e o `astral`, que é linha de um fabricante só, fez a
+  KaBuM devolver 1 resultado e a Fast Shop nenhum. Termo mais estreito não
+  melhora a busca: ele deixa de achar em metade das lojas. A exceção é número
+  solto (`ryzen 7 5700x`), onde a vizinha imediata sozinha não diz nada.
+- **Título de loja é recusado.** A página de produto da KaBuM devolve
+  "KaBuM! | Maior E-commerce…" no `<title>`, e o Mercado Livre bloqueado devolve
+  "Mercado Libre". Aceitar isso cadastraria uma busca por "maior ecommerce de
+  tecnologia": item criado, zero resultado, para sempre.
+
+E **peça única não serve**. Uma bolsa Chanel pre-loved é um anúncio só no mundo;
+buscar em nove lojas não acha "aquela" bolsa. O comando detecta que o título não
+tem código de modelo, avisa, e se nada casar **recusa cadastrar** em vez de
+deixar uma linha morta no `items.json`.
 
 ## Duas portas, um núcleo
 
