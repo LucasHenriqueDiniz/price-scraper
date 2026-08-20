@@ -1,0 +1,23 @@
+{
+  "_leia": "Os padrões de `exige`/`recusa` são regex em string, aplicados ao título JÁ NORMALIZADO (minúsculo, sem acento, espaços colapsados) — não use flag `i`. Barra invertida precisa ser dobrada: \\\\b vira \\b. Erro aqui não passa em silêncio: o carregador recusa o arquivo inteiro e a coleta sai com código 1.",
+
+  "itens": [
+    {
+      "id": "ryzen-5700x",
+      "nome": "AMD Ryzen 7 5700X",
+      "alvo": 1150,
+      "busca": "ryzen 7 5700x",
+
+      "exige": ["\\b5700\\s?x\\b"],
+
+      "recusa": [
+        "\\bpc\\b|pc gamer|computador|workstation|desktop",
+        "kit\\b|combo\\b|\\bnotebook\\b",
+        "caixa vazia|somente a caixa|apenas a caixa|adesivo|blister",
+        "5700x3d|5700g\\b"
+      ],
+
+      "banda": { "min": 0.5, "max": 2.5 }
+    }
+  ]
+}
