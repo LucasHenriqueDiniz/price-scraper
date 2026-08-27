@@ -32,6 +32,23 @@ export async function openSession(cfg: Config): Promise<Session> {
   const context: BrowserContext = await chromium.launchPersistentContext(cfg.profileDir, {
     channel: cfg.browserChannel,
     headless: false,
+    /*
+     * Sandbox LIGADO. O Playwright o desliga por padrao, e o resultado e
+     * `--no-sandbox` na linha de comando -- que o proprio Chrome denuncia num
+     * banner amarelo ("Stability and security will suffer").
+     *
+     * Duas razoes, e a primeira basta: este navegador abre paginas de
+     * terceiros com a minha sessao logada dentro. Sandbox e justamente a
+     * barreira entre uma pagina hostil e o resto da maquina, e desliga-la para
+     * economizar configuracao e trocar seguranca por conveniencia no lugar
+     * errado.
+     *
+     * A segunda: `--no-sandbox` e sinal conhecido de automacao. Nao e disfarce
+     * remover -- e parar de anunciar algo que so estava ali por padrao
+     * preguicoso de biblioteca. (Medido em 27/08: sozinho nao explica o
+     * bloqueio da OLX, ja que o PC roda com a flag e passa.)
+     */
+    chromiumSandbox: true,
     locale: "pt-BR",
     timezoneId: "America/Sao_Paulo",
     viewport: { width: 1440, height: 900 },
